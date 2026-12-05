@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Alzam Muhammad Hamzah Gunimlar</title>
+  <style>
+    body { background-image: url("https://images.unsplash.com/photo-1560493676-04071c5f467b?w=1200"); background-size: cover; background-position: center; color: white; text-shadow: 2px 2px 4px black; font-family: Arial, sans-serif; text-align: center; padding-top: 80px; }
+    h1 { color: #38bdf8; font-size: 35px; }
+    img { width: 200px; border-radius: 20px; }
+    button { cursor: pointer; }
+    input, select { width: 90%; padding: 10px; border-radius: 8px; border: none; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+  <marquee behavior="scroll" direction="left" scrollamount="8" style="color: yellow; font-size: 22px; font-weight: bold;">
+  🌿 Selamat Datang di Web Alzam Muhammad Hamzah Gumilar dan Enjoy ya 🌿
+</marquee>
+
+  <h1>Halo, Aku Alzam! Calon Programmer Web</h1>
+  <img src="https://files.catbox.moe/1j4zcm.jpeg" width="250">
+  <p>Ini adalah web pertama yang aku buat sendiri.</p>
+
+  <button onclick="munculLogin()" style="background-color: #4FC3F7; color: whitesmoke; padding: 15px 30px; font-size: 20px; border: none; border-radius: 12px;">Lebet Heula</button>
+
+  <!-- KOTAK LOGIN -->
+  <div id="kotakLogin" style="display: none; background-color: rgba(0,0,0,0.6); width: 300px; margin: 20px auto; padding: 20px; border-radius: 15px;">
+    <h2>Mangga Eusian!</h2>
+    <p>Username</p>
+    <input type="text" id="username" placeholder="Masukan Username">
+    <p>Password</p>
+    <input type="password" id="password" placeholder="Masukan Password">
+    <br><br>
+    <button onclick="cekLogin()" style="background-color: yellow; color: black; padding: 10px 25px; border: none; border-radius: 8px; font-weight: bold;">MASUK</button>
+    <p style="font-size: 13px; color: #ccc; text-shadow: none;">Teu acan gaduh akun? Mangga hubungi Admin!</p>
+
+<!-- TOMBOL WA ADMIN -->
+<a href="https://wa.me/6285213999851?text=Halo%20Admin,%20saya%20mau%20minta%20dibuatkan%20akun%20ALZAM" target="_blank" style="display: block; background-color: #25D366; color: white; text-align: center; padding: 12px; border-radius: 10px; text-decoration: none; font-weight: bold; margin-top: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.3);">
+  💬 Chat Admin via WhatsApp
+</a>
+  </div>
+
+  <!-- POPUP -->
+  <div id="popupMerah" style="display: none; position: fixed; top: 30%; left: 50%; transform: translate(-50%, -50%); background-color: whitesmoke; padding: 25px; border-radius: 15px; z-index: 999;">
+    <p style="color: red; font-weight: bold; text-shadow: none;">Akang / Teteh ! Harap Masukan User dan password!</p>
+    <button onclick="document.getElementById('popupMerah').style.display='none'" style="background-color: #2196F3; color: white; padding: 8px 20px; border: none; border-radius: 8px;">OK</button>
+  </div>
+  <div id="popupSalah" style="display: none; position: fixed; top: 30%; left: 50%; transform: translate(-50%, -50%); background-color: whitesmoke; padding: 25px; border-radius: 15px; z-index: 999;">
+    <p style="color: red; font-weight: bold; text-shadow: none;">Username atau Password Salah! Cobi deui!</p>
+    <button onclick="document.getElementById('popupSalah').style.display='none'" style="background-color: grey; color: white; padding: 8px 20px; border: none; border-radius: 8px;">COBA LAGI</button>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="jendelaSteril" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: #f0f2f5; text-align: left; z-index: 1000; overflow-y: auto; font-family: Arial;">
+    <div style="background-color: white; padding: 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+      <h2 style="margin: 0; color: black; font-size: 22px; text-shadow: none;">Dashboard 👋</h2>
+      <button onclick="kembaliKeLogin()" style="background-color: #ff5252; color: white; padding: 8px 18px; border: none; border-radius: 8px; font-weight: bold;">Logout</button>
+    </div>
+
+    <div style="padding: 20px; max-width: 600px; margin: 0 auto;">
+      <h1 style="color: black; font-size: 28px; text-shadow: none; margin: 10px 0 5px 0; text-align: left;">Selamat Datang, <span id="namaUser" style="color: #2196F3;"></span>!</h1>
+      <p style="display: none; color: #666; font-size: 15px; text-shadow: none; margin: 0;">Kamu login sebagai: <b id="roleUser" style="color: red;">USER</b></p>
+
+      <div style="display: flex; gap: 12px; margin-top: 20px;">
+        <div style="flex: 1; background-color: white; padding: 20px 10px; border-radius: 15px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1);"><div style="font-size: 30px;">👤</div><p style="color: black; font-weight: bold; text-shadow: none;">Profil</p></div>
+        <div onclick="bukaHistory()" style="flex: 1; background-color: white; padding: 20px 10px; border-radius: 15px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); cursor: pointer;"><div style="font-size: 30px;">🕒</div><p style="color: black; font-weight: bold; text-shadow: none;">History</p></div>
+        <div id="kotakSetting" onclick="bukaSetting()" style="flex: 1; background-color: white; padding: 20px 10px; border-radius: 15px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); cursor: pointer;"><div style="font-size: 30px;">⚙️</div><p style="color: black; font-weight: bold; text-shadow: none;">Setting</p></div>
+      </div>
+
+      <!-- MENU KHUSUS ADMIN -->
+      <div id="menuAdmin" style="display: none; background-color: white; padding: 20px; border-radius: 15px; margin-top: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); border: 2px dashed orange;">
+        <h3 style="color: black; margin: 0; text-shadow: none;">👑 Menu Khusus Admin</h3>
+        <p style="color: #555; text-shadow: none; font-size: 14px;">Tambah user baru di sini, langsung kesimpen!</p>
+        <input type="text" id="newUser" placeholder="Username baru" style="border: 1px solid #ccc;">
+        <input type="text" id="newPass" placeholder="Password baru" style="border: 1px solid #ccc;">
+        <select id="newRole" style="border: 1px solid #ccc;">
+          <option value="USER">USER</option>
+          <option value="ADMIN">ADMIN</option>
+        </select>
+        <button onclick="tambahUser()" style="background-color: green; color: white; padding: 10px 20px; border: none; border-radius: 8px; font-weight: bold; width: 100%;">+ TAMBAH USER</button>
+        <h4 style="color: black; text-shadow: none; margin-top: 20px;">Daftar User:</h4>
+        <div id="daftarUser" style="color: black; text-shadow: none; font-size: 14px;"></div>
+      </div>
+      <!-- MENU HISTORY, NGUMPET DULU -->
+<div id="menuHistory" style="display: none; background-color: white; padding: 20px; border-radius: 15px; margin-top: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+  <h3 style="color: black; margin: 0; text-shadow: none;">🕒 History Kenangan</h3>
+  <p style="color: #555; text-shadow: none; font-size: 14px;">Semua foto & video ada ceritanya di sini!</p>
+
+  <!-- FORM TAMBAH KENANGAN, CUMA BUAT ADMIN -->
+  <div id="formHistory" style="background: #f0f0f0; padding: 15px; border-radius: 10px; margin-bottom: 15px;">
+    <input id="histJudul" placeholder="Judul Foto/Video - cth: Main di Pantai" style="width: 100%; padding: 10px; margin-bottom: 8px; border-radius: 8px; border: 1px solid #ddd; box-sizing: border-box;">
+    <input id="histLokasi" placeholder="📍 Dimana? - cth: Pantai Pangandaran" style="width: 100%; padding: 10px; margin-bottom: 8px; border-radius: 8px; border: 1px solid #ddd; box-sizing: border-box;">
+    <input id="histNgapain" placeholder="🎬 Lagi Ngapain? - cth: Lagi main bola" style="width: 100%; padding: 10px; margin-bottom: 8px; border-radius: 8px; border: 1px solid #ddd; box-sizing: border-box;">
+    <input id="histLink" placeholder="Link Foto/Video (dari Google Drive / dll)" style="width: 100%; padding: 10px; margin-bottom: 8px; border-radius: 8px; border: 1px solid #ddd; box-sizing: border-box;">
+    <button onclick="tambahHistory()" style="background: #2196F3; color: white; padding: 10px; width: 100%; border: none; border-radius: 8px; font-weight: bold;">+ SIMPAN KENANGAN</button>
+  </div>
+
+  <!-- TEMPAT DAFTAR KENANGAN MUNCUL -->
+  <!-- KOTAK DETAIL, NGUMPET DULU. BARU MUNCUL KALO FOTO DIKLIK -->
+<div id="detailHistory" style="display: none; background: #f9f9f9; border: 2px solid #2196F3; border-radius: 12px; padding: 15px; margin-bottom: 15px; color: black; text-shadow: none; text-align: left;"></div>
+
+<div id="daftarHistory" style="color: black; text-shadow: none; text-align: left;"></div>
+  <div id="daftarHistory" style="color: black; text-shadow: none; text-align: left;"></div>
+
+
+  <button onclick="document.getElementById('menuHistory').style.display='none'" style="background-color: grey; color: white; padding: 8px 20px; border: none; border-radius: 8px; margin-top: 15px;">TUTUP</button>
+      <div style="background-color: white; padding: 20px; border-radius: 15px; margin-top: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+        <h3 style="color: black; margin: 0; text-shadow: none;">📢 Pengumuman</h3>
+        <p style="color: #555; text-shadow: none; font-size: 14px;">Bila butuh sesuatu silahkan hubungi admin!</p>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // 1. DATABASE BOHONG-BOHONGAN (localStorage)
+  // Kalau belum ada database, bikin dulu akun awal
+  if(!localStorage.getItem("dataUserAlzam")) {
+    var awal = [
+      { user: "admin", pass: "admin123", role: "ADMIN" },
+      { user: "alzam", pass: "6482", role: "USER" }
+    ];
+    localStorage.setItem("dataUserAlzam", JSON.stringify(awal));
+  }
+
+  function ambilUser() {
+    return JSON.parse(localStorage.getItem("dataUserAlzam"));
+  }
+
+  function munculLogin() {
+    document.getElementById("kotakLogin").style.display = "block";
+  }
+
+  function cekLogin() {
+    var user = document.getElementById("username").value;
+    var pass = document.getElementById("password").value;
+
+    if(user == "" || pass == "") {
+      document.getElementById("popupMerah").style.display = "block";
+      return;
+    }
+
+    var semuaUser = ambilUser();
+    var ketemu = null;
+
+    // Cari user di database
+    for(var i = 0; i < semuaUser.length; i++) {
+      if(semuaUser[i].user == user && semuaUser[i].pass == pass) {
+        ketemu = semuaUser[i];
+        break;
+      }
+    }
+
+    if(ketemu) {
+      masukDashboard(ketemu.user, ketemu.role);
+    } else {
+      document.getElementById("popupSalah").style.display = "block";
+    }
+  }
+
+  function masukDashboard(nama, level) {
+    document.getElementById("kotakLogin").style.display = "none";
+    document.getElementById("popupMerah").style.display = "none";
+    document.getElementById("popupSalah").style.display = "none";
+    document.getElementById("jendelaSteril").style.display = "block";
+    document.getElementById("namaUser").innerText = nama;
+    document.getElementById("roleUser").innerText = level;
+
+  // PAS BARU LOGIN, SEMUA MENU NGUMPET DULU!
+  document.getElementById("menuHistory").style.display = "none";
+  document.getElementById("menuAdmin").style.display = "none";
+
+    if(level == "ADMIN") {
+  document.getElementById("menuAdmin").style.display = "none";
+  document.getElementById("kotakSetting").style.display = "block";
+  tampilkanDaftarUser();
+} else {
+  document.getElementById("menuAdmin").style.display = "none";
+  // Kalau USER biasa, umpetin kotak Settingnya!
+  document.getElementById("kotakSetting").style.display = "none";
+}
+  }
+
+  // INI HARUS DI LUAR! JANGAN DI DALAM masukDashboard!
+  function bukaSetting() {
+    document.getElementById("menuHistory").style.display = "none";
+    var level = document.getElementById("roleUser").innerText;
+
+    if(level == "ADMIN") {
+      var menu = document.getElementById("menuAdmin");
+      if(menu.style.display == "none" || menu.style.display == "") {
+        menu.style.display = "block";
+        tampilkanDaftarUser();
+        menu.scrollIntoView({ behavior: "smooth" });
+      } else {
+        menu.style.display = "none";
+      }
+    } else {
+      alert("Maaf, Setting Admin hanya untuk ADMIN!");
+    }
+  }
+
+  function kembaliKeLogin() {
+    document.getElementById("jendelaSteril").style.display = "none";
+    document.getElementById("kotakLogin").style.display = "block";
+    document.getElementById("username").value = "";
+    document.getElementById("password").value = "";
+  }
+ function bukaHistory() {
+  var menu = document.getElementById("menuHistory");
+  var menuAdmin = document.getElementById("menuAdmin");
+
+  // Kalau History lagi ngumpet, munculin. Kalau lagi muncul, umpetin lagi
+  if(menu.style.display == "none" || menu.style.display == "") {
+    menu.style.display = "block";
+    // Biar gak numpuk, umpetin Menu Admin kalau lagi kebuka
+    menuAdmin.style.display = "none";
+    tampilkanHistory();
+    menu.scrollIntoView({ behavior: "smooth" });
+  } else {
+    menu.style.display = "none";
+  }
+}
+
+function ambilHistory() {
+  var data = localStorage.getItem("dataHistoryAlzam");
+  if(!data) return [];
+  return JSON.parse(data);
+}
+
+function tambahHistory() {
+  var judul = document.getElementById("histJudul").value;
+  var lokasi = document.getElementById("histLokasi").value;
+  var ngapain = document.getElementById("histNgapain").value;
+  var link = document.getElementById("histLink").value;
+
+  if(judul == "" || lokasi == "") { alert("Isi dulu Judul & Lokasinya Bos!"); return; }
+
+  var semua = ambilHistory();
+  semua.push({ judul: judul, lokasi: lokasi, ngapain: ngapain, link: link });
+  localStorage.setItem("dataHistoryAlzam", JSON.stringify(semua));
+
+  document.getElementById("histJudul").value = "";
+  document.getElementById("histLokasi").value = "";
+  document.getElementById("histNgapain").value = "";
+  document.getElementById("histLink").value = "";
+  tampilkanHistory();
+}
+
+function tampilkanHistory() {
+  var semua = ambilHistory();
+  var html = "";
+  if(semua.length == 0) {
+    html = "<p style='color:grey;'>Belum ada kenangan. Tambah dulu Bos!</p>";
+  } else {
+    // Bikin jadi 2 kolom kecil-kecil
+    html += "<div style='display: grid; grid-template-columns: 1fr 1fr; gap: 10px;'>";
+    for(var i = semua.length - 1; i >= 0; i--) {
+      // Kita pakai index asli biar gak ketuker pas diklik
+      var indexAsli = i;
+      html += "<div onclick='lihatDetail(" + indexAsli + ")' style='cursor: pointer; border: 1px solid #ddd; border-radius: 10px; overflow: hidden; background: white; position: relative;'>";
+      
+      // Kalau ada foto, tampilin kecil. Kalau gak ada, tampilin judul aja
+      if(semua[i].link != "") {
+        var link = semua[i].link.toLowerCase();
+        if(link.includes(".mp4") || link.includes(".webm") || link.includes(".mov")) {
+          html += "<div style='background:black; color:white; text-align:center; padding: 30px 5px; font-size: 30px;'>▶️</div>";
+        } else {
+          html += "<img src='" + semua[i].link + "' style='width: 100%; height: 120px; object-fit: cover; display: block;'>";
+        }
+      } else {
+        html += "<div style='background:#eee; text-align:center; padding: 40px 5px; font-size: 30px;'>📷</div>";
+      }
+      html += "<p style='margin: 8px; font-size: 13px; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;'>" + semua[i].judul + "</p>";
+      html += "<p style='margin: 0 8px 8px 8px; font-size: 11px; color: grey; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;'>📍 " + semua[i].lokasi + "</p>";
+      html += "</div>";
+    }
+    html += "</div>";
+  }
+  document.getElementById("daftarHistory").innerHTML = html;
+  // Kalau pindah-pindah, detailnya umpetin dulu
+  document.getElementById("detailHistory").style.display = "none";
+}
+
+function lihatDetail(index) {
+  var semua = ambilHistory();
+  var item = semua[index];
+  var kotak = document.getElementById("detailHistory");
+
+  var html = "";
+  html += "<button onclick=\"document.getElementById('detailHistory').style.display='none'\" style='float: right; background: red; color: white; border: none; border-radius: 50%; width: 25px; height: 25px;'>X</button>";
+  html += "<b style='font-size: 18px;'>" + item.judul + "</b><br>";
+  html += "📍 " + item.lokasi + "<br>";
+  html += "🎬 " + item.ngapain + "<br><br>";
+
+  if(item.link != "") {
+    var link = item.link.toLowerCase();
+    if(link.includes(".mp4") || link.includes(".webm") || link.includes(".mov")) {
+      html += "<video src='" + item.link + "' controls style='width: 100%; border-radius: 10px;'></video>";
+    } else {
+      html += "<img src='" + item.link + "' style='width: 100%; border-radius: 10px;'>";
+    }
+  }
+  kotak.innerHTML = html;
+  kotak.style.display = "block";
+  kotak.scrollIntoView({ behavior: "smooth" });
+}
+  {
+  var menu = document.getElementById("menuHistory");
+  var menuAdmin = document.getElementById("menuAdmin");
+
+  // Kalau History lagi ngumpet, munculin. Kalau lagi muncul, umpetin lagi
+  if(menu.style.display == "none" || menu.style.display == "") {
+    menu.style.display = "block";
+    // Biar gak numpuk, umpetin Menu Admin kalau lagi kebuka
+    menuAdmin.style.display = "none";
+    // Isi namanya sesuai yang login
+    document.getElementById("historyNama").innerText = document.getElementById("namaUser").innerText;
+    menu.scrollIntoView({ behavior: "smooth" });
+  } else {
+    menu.style.display = "none";
+  }
+}
+
+  // 2. FITUR ADMIN: TAMBAH USER
+  function tambahUser() {
+    var u = document.getElementById("newUser").value;
+    var p = document.getElementById("newPass").value;
+    var r = document.getElementById("newRole").value;
+
+    if(u == "" || p == "") { alert("Isi dulu username & password baru!"); return; }
+
+    var semuaUser = ambilUser();
+    semuaUser.push({ user: u, pass: p, role: r });
+    localStorage.setItem("dataUserAlzam", JSON.stringify(semuaUser));
+
+    document.getElementById("newUser").value = "";
+    document.getElementById("newPass").value = "";
+    alert("User " + u + " berhasil ditambah sebagai " + r + "!");
+    tampilkanDaftarUser();
+  }
+
+  function tampilkanDaftarUser() {
+    var semuaUser = ambilUser();
+    var html = "";
+    for(var i = 0; i < semuaUser.length; i++) {
+      html += "• " + semuaUser[i].user + " (" + semuaUser[i].role + ") - Pass: " + semuaUser[i].pass + " <button onclick='hapusUser(" + i + ")' style='background:red; color:white; border:none; border-radius:5px; padding:2px 8px; margin-left:5px;'>Hapus</button><br><br>";
+    }
+    document.getElementById("daftarUser").innerHTML = html;
+  }
+
+  function hapusUser(index) {
+    var semuaUser = ambilUser();
+    if(confirm("Hapus user " + semuaUser[index].user + "?")) {
+      semuaUser.splice(index, 1);
+      localStorage.setItem("dataUserAlzam", JSON.stringify(semuaUser));
+      tampilkanDaftarUser();
+    }
+  }
+</script>
+</body>
+</html>

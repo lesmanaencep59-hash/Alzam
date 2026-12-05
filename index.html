@@ -123,7 +123,9 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-  const supabase = window.supabase.createClient("URL_PROJECT_BOS", "KEY_BOS");
+const SUPABASE_URL = "https://iiguvsgxprwvgyofphq.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlpZ3Vwc3ZneHByd3ZneW9mcGhxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0Njk5NTUsImV4cCI6MjExMjA0NTk1NX0.5PZUN7eHfe5HEM0p1ZzVfr-gC1jgXTz4IE5uKerjXgA";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 </script>
 
   <script>
@@ -248,81 +250,42 @@ async function tambahHistory() {
   var ngapain = document.getElementById("histNgapain").value;
   var file = document.getElementById("histFile").files[0];
 
-  if(judul == "" || lokasi == "" || !file) { alert("Isi dulu Judul, Lokasi & Pilih Fotonya Bos!"); return; }
+  if(judul == "" || lokasi == "" || !file) {
+    alert("Isi Judul, Lokasi & Pilih File dulu Bos!");
+    return;
+  }
 
-  // 1. Upload file ke Supabase Storage
-  var namaFile = Date.now() + "_" + file.name;
-  var upload = await supabase.storage.from("history").upload(namaFile, file);
+  alert("Lagi upload Bos, tungguin...");
 
-  // 2. Ambil link publiknya
-  var linkPublik = supabase.storage.from("history").getPublicUrl(namaFile).data.publicUrl;
+  var namaFile = Date.now() + "_" + file.name.replace(/[^a-zA-Z0-9.]/g, "_");
+try {
+  var up = await supabaseClient.storage.from("history").upload(namaFile, file, { upsert: true });
+  if(up.error) { alert("Gagal upload: " + up.error.message); return; }
+} catch(e) {
+  alert("Error asli: " + e.message);
+  return;
+}
+  if(up.error) { alert("Gagal upload: " + up.error.message); return; }
 
-  // 3. Simpan datanya ke Supabase Table (bukan localStorage lagi!)
-  await supabase.from("history").insert([{ judul: judul, lokasi: lokasi, ngapain: ngapain, link: linkPublik }]);
+  var linkPublik = supabaseClient.storage.from("history").getPublicUrl(namaFile).data.publicUrl;
 
-  alert("Berhasil disimpan! Bisa diliat di semua HP Bos!");
+  var simpan = await supabaseClient.from("history").insert([{ judul: judul, lokasi: lokasi, ngapain: ngapain, link: linkPublik }]);
+  if(simpan.error) { alert("Gagal simpan: " + simpan.error.message); return; }
+
+  alert("Berhasil Bos! Udah masuk History!");
   tampilkanHistory();
 }
 
-function tampilkanHistory() {
-  var semua = ambilHistory();
-  var html = "";
-  if(semua.length == 0) {
-    html = "<p style='color:grey;'>Belum ada kenangan. Tambah dulu Bos!</p>";
-  } else {
-    // Bikin jadi 2 kolom kecil-kecil
-    html += "<div style='display: grid; grid-template-columns: 1fr 1fr; gap: 10px;'>";
-    for(var i = semua.length - 1; i >= 0; i--) {
-      // Kita pakai index asli biar gak ketuker pas diklik
-      var indexAsli = i;
-      html += "<div onclick='lihatDetail(" + indexAsli + ")' style='cursor: pointer; border: 1px solid #ddd; border-radius: 10px; overflow: hidden; background: white; position: relative;'>";
-      
-      // Kalau ada foto, tampilin kecil. Kalau gak ada, tampilin judul aja
-      if(semua[i].link != "") {
-        var link = semua[i].link.toLowerCase();
-        if(link.includes(".mp4") || link.includes(".webm") || link.includes(".mov")) {
-          html += "<div style='background:black; color:white; text-align:center; padding: 30px 5px; font-size: 30px;'>▶️</div>";
-        } else {
-          html += "<img src='" + semua[i].link + "' style='width: 100%; height: 120px; object-fit: cover; display: block;'>";
-        }
-      } else {
-        html += "<div style='background:#eee; text-align:center; padding: 40px 5px; font-size: 30px;'>📷</div>";
-      }
-      html += "<p style='margin: 8px; font-size: 13px; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;'>" + semua[i].judul + "</p>";
-      html += "<p style='margin: 0 8px 8px 8px; font-size: 11px; color: grey; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;'>📍 " + semua[i].lokasi + "</p>";
-      html += "</div>";
-    }
-    html += "</div>";
-  }
-  document.getElementById("daftarHistory").innerHTML = html;
-  // Kalau pindah-pindah, detailnya umpetin dulu
-  document.getElementById("detailHistory").style.display = "none";
+async function tampilkanHistory() {
+  var data = await supabaseClient.from("history").select("*").order("id", { ascending: false });
+  var list = document.getElementById("daftarHistory");
+  list.innerHTML = "";
+  data.data.forEach(function(h) {
+    list.innerHTML += '<div><b>' + h.judul + '</b> - ' + h.lokasi + '<br><video src="' + h.link + '" controls style="width:100%"></video><br>' + h.ngapain + '</div><hr>';
+  });
 }
 
-function lihatDetail(index) {
-  var semua = ambilHistory();
-  var item = semua[index];
-  var kotak = document.getElementById("detailHistory");
-
-  var html = "";
-  html += "<button onclick=\"document.getElementById('detailHistory').style.display='none'\" style='float: right; background: red; color: white; border: none; border-radius: 50%; width: 25px; height: 25px;'>X</button>";
-  html += "<b style='font-size: 18px;'>" + item.judul + "</b><br>";
-  html += "📍 " + item.lokasi + "<br>";
-  html += "🎬 " + item.ngapain + "<br><br>";
-
-  if(item.link != "") {
-    var link = item.link.toLowerCase();
-    if(link.includes(".mp4") || link.includes(".webm") || link.includes(".mov")) {
-      html += "<video src='" + item.link + "' controls style='width: 100%; border-radius: 10px;'></video>";
-    } else {
-      html += "<img src='" + item.link + "' style='width: 100%; border-radius: 10px;'>";
-    }
-  }
-  kotak.innerHTML = html;
-  kotak.style.display = "block";
-  kotak.scrollIntoView({ behavior: "smooth" });
-}
-  {
+ function toggleHistory() {
   var menu = document.getElementById("menuHistory");
   var menuAdmin = document.getElementById("menuAdmin");
 

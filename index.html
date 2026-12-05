@@ -281,7 +281,14 @@ async function tampilkanHistory() {
   var list = document.getElementById("daftarHistory");
   list.innerHTML = "";
   data.data.forEach(function(h) {
-    list.innerHTML += '<div><b>' + h.judul + '</b> - ' + h.lokasi + '<br><video src="' + h.link + '" controls style="width:100%"></video><br>' + h.ngapain + '</div><hr>';
+    var linkKecil = h.link.toLowerCase();
+    var media = "";
+    if (linkKecil.endsWith(".jpg") || linkKecil.endsWith(".jpeg") || linkKecil.endsWith(".png") || linkKecil.endsWith(".webp") || linkKecil.endsWith(".gif")) {
+      media = '<img src="' + h.link + '" style="width:100%">';
+    } else {
+      media = '<video src="' + h.link + '" controls style="width:100%"></video>';
+    }
+    list.innerHTML += '<div><b>' + h.judul + '</b> - ' + h.lokasi + '<br>' + media + '<br>' + h.ngapain + '</div><hr>';
   });
 }
 

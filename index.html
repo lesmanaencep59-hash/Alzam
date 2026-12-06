@@ -74,7 +74,7 @@
 
       <div style="display: flex; gap: 12px; margin-top: 20px;">
         <div style="flex: 1; background-color: white; padding: 20px 10px; border-radius: 15px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1);"><div style="font-size: 30px;">👤</div><p style="color: black; font-weight: bold; text-shadow: none;">Profil</p></div>
-        <div onclick="bukaHistory()" style="flex: 1; background-color: white; padding: 20px 10px; border-radius: 15px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); cursor: pointer;"><div style="font-size: 30px;">🕒</div><p style="color: black; font-weight: bold; text-shadow: none;">History</p></div>
+        <div onclick="toggleHistory()" style="flex:1; background-color: white; padding: 20px 10px; border-radius: 15px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); cursor: pointer;"><div style="font-size: 30px;">🕒</div><p style="color: black; font-weight: bold; text-shadow: none;">History</p></div>
         <div id="kotakSetting" onclick="bukaSetting()" style="flex: 1; background-color: white; padding: 20px 10px; border-radius: 15px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); cursor: pointer;"><div style="font-size: 30px;">⚙️</div><p style="color: black; font-weight: bold; text-shadow: none;">Setting</p></div>
       </div>
 
@@ -112,8 +112,6 @@
 <div id="detailHistory" style="display: none; background: #f9f9f9; border: 2px solid #2196F3; border-radius: 12px; padding: 15px; margin-bottom: 15px; color: black; text-shadow: none; text-align: left;"></div>
 
 <div id="daftarHistory" style="color: black; text-shadow: none; text-align: left;"></div>
-  <div id="daftarHistory" style="color: black; text-shadow: none; text-align: left;"></div>
-
 
   <button onclick="document.getElementById('menuHistory').style.display='none'" style="background-color: grey; color: white; padding: 8px 20px; border: none; border-radius: 8px; margin-top: 15px;">TUTUP</button>
       <div style="background-color: white; padding: 20px; border-radius: 15px; margin-top: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
@@ -224,20 +222,30 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     document.getElementById("username").value = "";
     document.getElementById("password").value = "";
   }
- function bukaHistory() {
-  var menu = document.getElementById("menuHistory");
-  var menuAdmin = document.getElementById("menuAdmin");
+ function bukaHistory(i) {
+  var h = window.dataHistory[i];
+  if (!h) { alert("Data gak ketemu!"); return; }
+  alert("Kamu klik: " + h.judul); // BUAT TES DULU, KALO MUNCUL BERARTI KLIK NYA UDAH JALAN!
+  
+  var popup = document.getElementById("popupHistory");
+  // KALO POPUPNYA GAK ADA, LANGSUNG BUKA LINKNYA AJA!
+  if (!popup) { window.open(h.link, "_blank"); return; }
 
-  // Kalau History lagi ngumpet, munculin. Kalau lagi muncul, umpetin lagi
-  if(menu.style.display == "none" || menu.style.display == "") {
-    menu.style.display = "block";
-    // Biar gak numpuk, umpetin Menu Admin kalau lagi kebuka
-    menuAdmin.style.display = "none";
-    tampilkanHistory();
-    menu.scrollIntoView({ behavior: "smooth" });
+  var linkKecil = (h.link || "").toLowerCase();
+  var img = document.getElementById("popupImg");
+  var vid = document.getElementById("popupVideo");
+
+  if (linkKecil.endsWith(".mp4") || linkKecil.endsWith(".mov") || linkKecil.endsWith(".webm")) {
+    if (img) img.style.display = "none";
+    if (vid) { vid.src = h.link; vid.style.display = "block"; }
+    else { window.open(h.link, "_blank"); return; }
   } else {
-    menu.style.display = "none";
+    if (vid) vid.style.display = "none";
+    if (img) { img.style.display = "block"; img.src = h.link; }
   }
+  var txt = document.getElementById("popupText");
+  if (txt) txt.innerText = h.judul || "Tanpa Judul";
+  popup.style.display = "block";
 }
 
 function ambilHistory() {
@@ -277,34 +285,70 @@ try {
   alert("Berhasil Bos! Udah masuk History!");
   tampilkanHistory();
 }
-
 async function tampilkanHistory() {
   var data = await supabaseClient.from("history").select("*").order("id", { ascending: false });
+  window.dataHistory = data.data;
   var list = document.getElementById("daftarHistory");
   list.innerHTML = "";
-  data.data.forEach(function(h) {
-    var linkKecil = h.link.toLowerCase();
-    var media = "";
+  data.data.forEach(function(h, i) {
+    var linkKecil = (h.link || "").toLowerCase();
+    var thumb = "";
     if (linkKecil.endsWith(".jpg") || linkKecil.endsWith(".jpeg") || linkKecil.endsWith(".png") || linkKecil.endsWith(".webp") || linkKecil.endsWith(".gif")) {
-      media = '<img src="' + h.link + '" style="width:100%">';
+      thumb = '<img src="' + h.link + '" style="width:60px; height:60px; object-fit:cover; border-radius:10px;">';
     } else {
-      media = '<video src="' + h.link + '" controls style="width:100%"></video>';
+      thumb = '<div style="width:60px; height:60px; background:#ddd; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:24px;">▶️</div>';
     }
-    list.innerHTML += '<div><b>' + h.judul + '</b> - ' + h.lokasi + '<br>' + media + '<br>' + h.ngapain + '</div><hr>';
+    list.innerHTML += '<div onclick="bukaHistory(' + i + ')" style="display:flex; align-items:center; gap:12px; background:#f3f4f6; padding:10px; border-radius:12px; margin-bottom:10px; cursor:pointer;">' + thumb + '<div style="flex:1;"><b>' + (h.judul || "Tanpa Judul") + '</b><br><small>' + (h.lokasi || "") + ' - ' + (h.ngapain || "") + '</small></div><button onclick="event.stopPropagation(); hapusHistory(' + h.id + ')" style="background:#ff5252; color:white; border:none; border-radius:8px; padding:6px 10px; font-weight:bold; cursor:pointer;">🗑️</button></div>';
   });
+}
+async function hapusHistory(id) {
+  if (!confirm("Yakin hapus kenangan ini Bos?")) return;
+  var hapus = await supabaseClient.from("history").delete().eq("id", id);
+  if (hapus.error) { alert("Gagal hapus: " + hapus.error.message); return; }
+  alert("Udah kehapus Bos!");
+  tampilkanHistory();
+}
+function bukaHistory(i) {
+  var h = window.dataHistory[i];
+  if (!h) return;
+  var linkKecil = (h.link || "").toLowerCase();
+  var isImage = linkKecil.includes(".jpg") || linkKecil.includes(".jpeg") || linkKecil.includes(".png") || linkKecil.includes(".webp") || linkKecil.includes(".gif") || linkKecil.includes("image") || linkKecil.includes("foto") || linkKecil.includes("photo");
+var isVideo = !isImage && (linkKecil.includes(".mp4") || linkKecil.includes(".mov") || linkKecil.includes(".webm") || linkKecil.includes("video"));
+
+  var popup = document.getElementById("popupHistory");
+  var img = document.getElementById("popupImg");
+  var vid = document.getElementById("popupVideo");
+
+  if (isVideo) {
+    if (img) img.style.display = "none";
+    if (vid) { vid.style.display = "block"; vid.src = h.link; vid.load(); vid.play(); }
+  } else {
+    if (vid) { vid.pause(); vid.style.display = "none"; }
+    if (img) { img.style.display = "block"; img.src = h.link; }
+  }
+
+  document.getElementById("popupText").innerText = h.judul || "Tanpa Judul";
+  document.getElementById("popupDetail").innerText = "📍 " + (h.lokasi || "-") + "  |  🎬 " + (h.ngapain || "-");
+
+  popup.style.display = "flex";
 }
 
  function toggleHistory() {
   var menu = document.getElementById("menuHistory");
   var menuAdmin = document.getElementById("menuAdmin");
+  if (!menu) { alert("menuHistory gak ketemu!"); return; }
 
   // Kalau History lagi ngumpet, munculin. Kalau lagi muncul, umpetin lagi
-  if(menu.style.display == "none" || menu.style.display == "") {
+  if (menu.style.display == "none" || menu.style.display == "") {
     menu.style.display = "block";
     // Biar gak numpuk, umpetin Menu Admin kalau lagi kebuka
-    menuAdmin.style.display = "none";
+    if (menuAdmin) menuAdmin.style.display = "none";
     // Isi namanya sesuai yang login
-    document.getElementById("historyNama").innerText = document.getElementById("namaUser").innerText;
+    var nama = document.getElementById("namaUser");
+    var hNama = document.getElementById("historyNama");
+    if (nama && hNama) hNama.innerText = nama.innerText;
+    // INI YANG KURANG TADI BOS, BUAT NGISI LISTNYA!
+    tampilkanHistory();
     menu.scrollIntoView({ behavior: "smooth" });
   } else {
     menu.style.display = "none";
@@ -352,5 +396,12 @@ async function tampilkanHistory() {
     document.getElementById("tombolLuar").style.display = "none";
   }
 </script>
+<div id="popupHistory" onclick="this.style.display='none'; var v=document.getElementById('popupVideo'); if(v) v.pause();" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.95); z-index:9999; text-align:center; padding:10px; box-sizing:border-box; flex-direction:column; align-items:center; justify-content:center;">
+  <img id="popupImg" src="" style="max-width:98vw; max-height:88vh; width:auto; height:auto; object-fit:contain; border-radius:12px; margin:0 auto;">
+  <video id="popupVideo" controls style="display:none; max-width:98vw; max-height:88vh; width:auto; height:auto; object-fit:contain; border-radius:12px; margin:0 auto;"></video>
+  <p id="popupText" style="color:white; font-size:20px; font-weight:bold; margin:10px 0 4px 0;"></p>
+  <p id="popupDetail" style="color:#ddd; font-size:15px; margin:0;"></p>
+  <p style="color:#aaa; font-size:13px;">Klik dimana aja buat nutup</p>
+</div>
 </body>
 </html>

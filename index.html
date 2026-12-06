@@ -290,6 +290,14 @@ async function tampilkanHistory() {
   window.dataHistory = data.data;
   var list = document.getElementById("daftarHistory");
   list.innerHTML = "";
+
+  // CEK ROLE-NYA! Kalo ADMIN baru boleh hapus & nambah!
+  var isAdmin = document.getElementById("roleUser").innerText == "ADMIN";
+
+  // UMPETIN FORM TAMBAH BUAT USER BIASA!
+  var form = document.getElementById("formHistory");
+  if (form) form.style.display = isAdmin ? "block" : "none";
+
   data.data.forEach(function(h, i) {
     var linkKecil = (h.link || "").toLowerCase();
     var thumb = "";
@@ -298,10 +306,16 @@ async function tampilkanHistory() {
     } else {
       thumb = '<div style="width:60px; height:60px; background:#ddd; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:24px;">▶️</div>';
     }
-    list.innerHTML += '<div onclick="bukaHistory(' + i + ')" style="display:flex; align-items:center; gap:12px; background:#f3f4f6; padding:10px; border-radius:12px; margin-bottom:10px; cursor:pointer;">' + thumb + '<div style="flex:1;"><b>' + (h.judul || "Tanpa Judul") + '</b><br><small>' + (h.lokasi || "") + ' - ' + (h.ngapain || "") + '</small></div><button onclick="event.stopPropagation(); hapusHistory(' + h.id + ')" style="background:#ff5252; color:white; border:none; border-radius:8px; padding:6px 10px; font-weight:bold; cursor:pointer;">🗑️</button></div>';
+    // TOMBOL HAPUS CUMA MUNCUL KALO ADMIN!
+    var tombolHapus = "";
+    if (isAdmin) {
+      tombolHapus = '<button onclick="event.stopPropagation(); hapusHistory(' + h.id + ')" style="background:#ff5252; color:white; border:none; border-radius:8px; padding:6px 10px; font-weight:bold; cursor:pointer;">🗑️</button>';
+    }
+    list.innerHTML += '<div onclick="bukaHistory(' + i + ')" style="display:flex; align-items:center; gap:12px; background:#f3f4f6; padding:10px; border-radius:12px; margin-bottom:10px; cursor:pointer;">' + thumb + '<div style="flex:1;"><b>' + (h.judul || "Tanpa Judul") + '</b><br><small>' + (h.lokasi || "") + ' - ' + (h.ngapain || "") + '</small></div>' + tombolHapus + '</div>';
   });
 }
 async function hapusHistory(id) {
+  if (document.getElementById("roleUser").innerText != "ADMIN") { alert("Maaf, cuma ADMIN yang boleh hapus!"); return; }
   if (!confirm("Yakin hapus kenangan ini Bos?")) return;
   var hapus = await supabaseClient.from("history").delete().eq("id", id);
   if (hapus.error) { alert("Gagal hapus: " + hapus.error.message); return; }
@@ -396,9 +410,9 @@ var isVideo = !isImage && (linkKecil.includes(".mp4") || linkKecil.includes(".mo
     document.getElementById("tombolLuar").style.display = "none";
   }
 </script>
-<div id="popupHistory" onclick="this.style.display='none'; var v=document.getElementById('popupVideo'); if(v) v.pause();" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.95); z-index:9999; text-align:center; padding:10px; box-sizing:border-box; flex-direction:column; align-items:center; justify-content:center;">
-  <img id="popupImg" src="" style="max-width:98vw; max-height:88vh; width:auto; height:auto; object-fit:contain; border-radius:12px; margin:0 auto;">
-  <video id="popupVideo" controls style="display:none; max-width:98vw; max-height:88vh; width:auto; height:auto; object-fit:contain; border-radius:12px; margin:0 auto;"></video>
+<div id="popupHistory" onclick="this.style.display='none'; var v=document.getElementById('popupVideo'); if(v) v.pause();" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.95); z-index:9999; text-align:center; padding:0; box-sizing:border-box; flex-direction:column; align-items:center; justify-content:center;">
+  <img id="popupImg" src="" style="width:100vw; max-width:100vw; height:calc(100dvh - 120px); max-height:calc(100dvh - 120px); object-fit:contain; border-radius:0; margin:0 auto;">
+  <video id="popupVideo" controls playsinline style="display:none; width:100vw; max-width:100vw; height:calc(100dvh - 120px); max-height:calc(100dvh - 120px); object-fit:contain; border-radius:0; margin:0 auto; background:#000;"></video>
   <p id="popupText" style="color:white; font-size:20px; font-weight:bold; margin:10px 0 4px 0;"></p>
   <p id="popupDetail" style="color:#ddd; font-size:15px; margin:0;"></p>
   <p style="color:#aaa; font-size:13px;">Klik dimana aja buat nutup</p>

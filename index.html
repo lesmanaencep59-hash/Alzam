@@ -306,12 +306,15 @@ async function tampilkanHistory() {
     } else {
       thumb = '<div style="width:60px; height:60px; background:#ddd; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:24px;">▶️</div>';
     }
-    // TOMBOL HAPUS CUMA MUNCUL KALO ADMIN!
+        // TOMBOL HAPUS CUMA MUNCUL KALO ADMIN!
     var tombolHapus = "";
     if (isAdmin) {
       tombolHapus = '<button onclick="event.stopPropagation(); hapusHistory(' + h.id + ')" style="background:#ff5252; color:white; border:none; border-radius:8px; padding:6px 10px; font-weight:bold; cursor:pointer;">🗑️</button>';
     }
-    list.innerHTML += '<div onclick="bukaHistory(' + i + ')" style="display:flex; align-items:center; gap:12px; background:#f3f4f6; padding:10px; border-radius:12px; margin-bottom:10px; cursor:pointer;">' + thumb + '<div style="flex:1;"><b>' + (h.judul || "Tanpa Judul") + '</b><br><small>' + (h.lokasi || "") + ' - ' + (h.ngapain || "") + '</small></div>' + tombolHapus + '</div>';
+    // TOMBOL UNDUH BOLEH BUAT SEMUA, ADMIN + USER!
+    var tombolUnduh = '<button onclick="event.stopPropagation(); unduhHistory(' + i + ')" style="background:#22c55e; color:white; border:none; border-radius:8px; padding:6px 10px; font-weight:bold; cursor:pointer;">⬇️</button>';
+
+    list.innerHTML += '<div onclick="bukaHistory(' + i + ')" style="display:flex; align-items:center; gap:12px; background:#f3f4f6; padding:10px; border-radius:12px; margin-bottom:10px; cursor:pointer;">' + thumb + '<div style="flex:1;"><b>' + (h.judul || "Tanpa Judul") + '</b><br><small>' + (h.lokasi || "") + ' - ' + (h.ngapain || "") + '</small></div><div style="display:flex; gap:6px;">' + tombolUnduh + tombolHapus + '</div></div>';
   });
 }
 async function hapusHistory(id) {
@@ -321,6 +324,24 @@ async function hapusHistory(id) {
   if (hapus.error) { alert("Gagal hapus: " + hapus.error.message); return; }
   alert("Udah kehapus Bos!");
   tampilkanHistory();
+}
+async function unduhHistory(i) {
+  var item = window.dataHistory[i];
+  if (!item || !item.link) { alert("Link gak ketemu Bos!"); return; }
+  try {
+    var res = await fetch(item.link);
+    var blob = await res.blob();
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = (item.judul || "kenangan").replace(/[^a-z0-9]/gi, "_") + "_" + item.id;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  } catch (e) {
+    window.open(item.link, "_blank");
+  }
 }
 function bukaHistory(i) {
   var h = window.dataHistory[i];
